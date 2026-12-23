@@ -1,1 +1,1893 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eagle Hub Client — Main Menu</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #f5a623;
+      --accent-2: #22d3ee;
+      --accent-glow: rgba(245, 166, 35, 0.35);
+      --accent-rgb: 245, 166, 35;
+      --glass-blur: 18px;
+      --glass-bg: rgba(9, 13, 24, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #070b14;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    /* Animated parallax backdrop */
+    #bg-wrapper {
+      position: fixed;
+      inset: -24px;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    #bg-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.04) translate3d(0, 0, 0);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+      filter: brightness(0.76) saturate(1.12);
+    }
+
+    #bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(9, 13, 24, 0.12) 0%, rgba(7, 11, 20, 0.78) 72%, rgba(5, 8, 15, 0.94) 100%),
+        linear-gradient(180deg, rgba(6, 10, 20, 0.65) 0%, rgba(6, 10, 20, 0.12) 26%, rgba(6, 10, 20, 0.22) 72%, rgba(5, 8, 15, 0.88) 100%);
+    }
+
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.38);
+    }
+
+    .glass-soft {
+      background: rgba(13, 19, 34, 0.56);
+      backdrop-filter: blur(calc(var(--glass-blur) * 0.7));
+      -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.7));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .accent-btn {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #070b14;
+      box-shadow: 0 0 28px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .accent-btn:hover {
+      transform: translateY(-1.5px) scale(1.015);
+      box-shadow: 0 0 40px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      filter: brightness(1.07);
+    }
+
+    .accent-btn:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    .nav-pill-active {
+      background: rgba(var(--accent-rgb), 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(var(--accent-rgb), 0.48);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.2);
+    }
+
+    .menu-action-btn {
+      background: rgba(12, 18, 32, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.2s ease;
+    }
+
+    .menu-action-btn:hover {
+      background: rgba(20, 29, 50, 0.82);
+      border-color: rgba(var(--accent-rgb), 0.55);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Subtle emblem float */
+    @keyframes emblemFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .emblem-float {
+      animation: emblemFloat 4.8s ease-in-out infinite;
+    }
+
+    /* Switch toggle */
+    .toggle-track {
+      width: 42px;
+      height: 22px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+      position: relative;
+      transition: background 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-track.on {
+      background: var(--accent);
+    }
+    .toggle-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    .toggle-track.on .toggle-thumb {
+      transform: translateX(20px);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* HUD Editor grid */
+    .hud-grid {
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.12) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .hud-widget {
+      position: absolute;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .hud-widget:active {
+      cursor: grabbing;
+    }
+    .hud-widget.editing {
+      border: 1px dashed rgba(34, 211, 238, 0.85) !important;
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+    }
+
+    /* 3D Cape Preview */
+    .cape-stage {
+      perspective: 900px;
+    }
+    .mc-rig {
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Fade transitions */
+    .view-panel {
+      animation: panelIn 0.24s ease-out;
+    }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Range input styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.15);
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* Electron frameless drag region */
+    header .glass {
+      -webkit-app-region: drag;
+    }
+    header button, header a, header input, header select {
+      -webkit-app-region: no-drag;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen flex flex-col selection:bg-amber-400/30 selection:text-amber-100">
+
+  <!-- Background Layer -->
+  <div id="bg-wrapper">
+    <img id="bg-image" src="./assets/bg.jpg" alt="Eagle Hub twilight voxel landscape" />
+  </div>
+  <div id="bg-vignette"></div>
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Live HUD Preview Overlay (visible during HUD Edit or subtle corner mode) -->
+  <div id="hud-overlay" class="fixed inset-0 z-40 pointer-events-none hidden">
+    <div id="hud-grid-bg" class="absolute inset-0 hud-grid hidden"></div>
+
+    <!-- HUD Editor Top Banner -->
+    <div id="hud-editor-bar" class="hidden pointer-events-auto absolute top-4 left-1/2 -translate-x-1/2 glass rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-3 z-50">
+      <div class="flex items-center gap-2 text-xs font-semibold text-cyan-300">
+        <i data-lucide="move" class="w-4 h-4"></i>
+        <span>HUD Editor — Drag widgets anywhere</span>
+      </div>
+      <div class="h-4 w-px bg-white/15 hidden sm:block"></div>
+      <button id="hud-snap-btn" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition">Snap: ON</button>
+      <button id="hud-reset-btn" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition">Reset</button>
+      <button id="hud-done-btn" class="text-xs font-semibold px-3.5 py-1 rounded-lg accent-btn">Save &amp; Done</button>
+    </div>
+
+    <!-- Draggable Widgets -->
+    <div id="widget-fps" data-widget="fps" class="hud-widget pointer-events-auto rounded-lg px-3 py-1.5 bg-black/55 border border-white/15 font-mono-tech text-xs font-semibold text-white" style="top: 16px; left: 16px;">
+      <span class="text-amber-400">FPS</span> <span id="hud-fps-val">624</span>
+    </div>
+
+    <div id="widget-coords" data-widget="coords" class="hud-widget pointer-events-auto rounded-lg px-3 py-1.5 bg-black/55 border border-white/15 font-mono-tech text-xs text-slate-100 leading-tight" style="top: 56px; left: 16px;">
+      <div><span class="text-cyan-400">X:</span> 142.4 <span class="text-cyan-400 ml-1">Y:</span> 74.0 <span class="text-cyan-400 ml-1">Z:</span> -318.2</div>
+      <div class="text-[10px] text-slate-400 mt-0.5">Facing: North-East (XZ)</div>
+    </div>
+
+    <div id="widget-compass" data-widget="compass" class="hud-widget pointer-events-auto rounded-lg px-4 py-1.5 bg-black/55 border border-white/15 font-mono-tech text-xs text-slate-200 tracking-widest" style="top: 16px; left: 50%; transform: translateX(-50%);">
+      <span class="text-slate-500">NW</span> <span class="mx-2 text-white/30">·</span> <span class="text-amber-400 font-bold">N</span> <span class="mx-2 text-white/30">·</span> <span class="text-slate-500">NE</span>
+    </div>
+
+    <div id="widget-keystrokes" data-widget="keystrokes" class="hud-widget pointer-events-auto p-1.5 rounded-xl bg-black/40 border border-white/10 flex flex-col items-center gap-1 font-mono-tech text-[11px] font-bold" style="bottom: 84px; left: 16px;">
+      <div class="w-9 h-9 rounded-lg bg-black/65 border border-white/15 flex items-center justify-center text-white">W</div>
+      <div class="flex gap-1">
+        <div class="w-9 h-9 rounded-lg bg-black/65 border border-white/15 flex items-center justify-center text-white">A</div>
+        <div class="w-9 h-9 rounded-lg bg-black/65 border border-white/15 flex items-center justify-center text-white">S</div>
+        <div class="w-9 h-9 rounded-lg bg-black/65 border border-white/15 flex items-center justify-center text-white">D</div>
+      </div>
+      <div class="flex gap-1 w-full">
+        <div class="flex-1 h-7 rounded-lg bg-black/65 border border-white/15 flex items-center justify-center text-[10px] text-cyan-300">LMB</div>
+        <div class="flex-1 h-7 rounded-lg bg-black/65 border border-white/15 flex items-center justify-center text-[10px] text-amber-300">RMB</div>
+      </div>
+    </div>
+
+    <div id="widget-ping" data-widget="ping" class="hud-widget pointer-events-auto rounded-lg px-3 py-1.5 bg-black/55 border border-white/15 font-mono-tech text-xs flex items-center gap-1.5" style="top: 16px; right: 16px;">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span class="text-white font-semibold">18 ms</span>
+    </div>
+  </div>
+
+  <!-- Main Client Shell -->
+  <div id="client-shell" class="relative z-10 flex flex-col min-h-screen w-full transition-opacity duration-200">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full px-3 sm:px-6 pt-3 pb-2">
+      <div class="max-w-7xl mx-auto glass rounded-2xl px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+        <!-- Brand -->
+        <button data-nav="home" class="flex items-center gap-2.5 group shrink-0 text-left">
+          <div class="w-9 h-9 rounded-xl overflow-hidden border border-white/15 bg-[#090d16] shadow-md group-hover:scale-105 transition">
+            <img src="./assets/logo.jpg" alt="Eagle Hub logo" class="w-full h-full object-cover" />
+          </div>
+          <div class="hidden sm:block leading-tight">
+            <div class="text-sm font-extrabold tracking-wider text-white">EAGLE <span style="color: var(--accent);">HUB</span></div>
+            <div class="text-[10px] font-mono-tech text-slate-400 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              v2.5 · <span id="top-fps-readout">624</span> FPS
+            </div>
+          </div>
+        </button>
+
+        <!-- Primary Navigation Pills (Desktop/Tablet) -->
+        <nav class="hidden md:flex items-center gap-1 bg-black/25 p-1 rounded-xl border border-white/5" aria-label="Primary navigation">
+          <button data-nav="home" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <i data-lucide="home" class="w-3.5 h-3.5"></i> Home
+          </button>
+          <button data-nav="mods" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <i data-lucide="blocks" class="w-3.5 h-3.5"></i> Mods
+          </button>
+          <button data-nav="servers" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i> Servers
+          </button>
+          <button data-nav="cosmetics" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Cosmetics
+          </button>
+          <button data-nav="settings" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Settings
+          </button>
+        </nav>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="friends-toggle-btn" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition" title="Friends & Chat">
+            <i data-lucide="users" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span class="hidden sm:inline">Friends</span>
+            <span id="online-friends-badge" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">4</span>
+          </button>
+
+          <button id="account-btn" class="pl-1.5 pr-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center gap-2 transition" title="Switch Account">
+            <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-400 to-cyan-400 flex items-center justify-center text-[11px] font-black text-slate-950" id="account-avatar">EH</div>
+            <span class="hidden lg:inline text-xs font-semibold text-white" id="account-name">EaglePilot</span>
+          </button>
+
+          <div id="electron-win-controls" class="hidden sm:flex items-center gap-1 ml-1 pl-2 border-l border-white/10">
+            <button id="win-min-btn" class="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition" title="Minimize">
+              <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="win-max-btn" class="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition" title="Maximize">
+              <i data-lucide="square" class="w-3 h-3"></i>
+            </button>
+            <button id="win-close-btn" class="w-7 h-7 rounded-lg hover:bg-rose-500/80 flex items-center justify-center text-slate-400 hover:text-white transition" title="Close">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <button id="mobile-menu-btn" class="md:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200" aria-label="Open menu">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Nav -->
+      <div id="mobile-nav" class="hidden md:hidden max-w-7xl mx-auto mt-2 glass rounded-2xl p-2 grid grid-cols-3 gap-1.5">
+        <button data-nav="home" class="nav-btn-m px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-white/5 flex flex-col items-center gap-1">
+          <i data-lucide="home" class="w-4 h-4"></i> Home
+        </button>
+        <button data-nav="mods" class="nav-btn-m px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-white/5 flex flex-col items-center gap-1">
+          <i data-lucide="blocks" class="w-4 h-4"></i> Mods
+        </button>
+        <button data-nav="servers" class="nav-btn-m px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-white/5 flex flex-col items-center gap-1">
+          <i data-lucide="globe" class="w-4 h-4"></i> Servers
+        </button>
+        <button data-nav="cosmetics" class="nav-btn-m px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-white/5 flex flex-col items-center gap-1">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Cosmetics
+        </button>
+        <button data-nav="settings" class="nav-btn-m px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-white/5 flex flex-col items-center gap-1">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Settings
+        </button>
+        <button id="mobile-hud-btn" class="px-3 py-2 rounded-xl text-xs font-semibold text-cyan-300 bg-cyan-500/10 border border-cyan-400/20 flex flex-col items-center gap-1">
+          <i data-lucide="layout-template" class="w-4 h-4"></i> Edit HUD
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-col justify-center">
+
+      <!-- HOME VIEW (FastClient-style Main Menu) -->
+      <section id="view-home" class="view-panel flex flex-col items-center justify-center w-full py-2 sm:py-6">
+        <!-- Hero Emblem & Brand -->
+        <div class="flex flex-col items-center text-center mb-6 sm:mb-8">
+          <div class="emblem-float relative mb-3">
+            <div class="absolute inset-0 rounded-3xl blur-2xl opacity-55" style="background: linear-gradient(135deg, var(--accent), var(--accent-2));"></div>
+            <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden border border-white/20 bg-[#090d16] shadow-2xl">
+              <img src="./assets/logo.jpg" alt="Eagle Hub emblem" class="w-full h-full object-cover" />
+            </div>
+          </div>
+          <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+            EAGLE <span style="color: var(--accent);">HUB</span>
+          </h1>
+          <p class="mt-1.5 text-xs sm:text-sm font-medium tracking-[0.22em] uppercase text-slate-300/90">
+            Fast · Minimal · Built for PvP &amp; FPS
+          </p>
+        </div>
+
+        <!-- Primary Play & Navigation Stack -->
+        <div class="w-full max-w-md flex flex-col gap-2.5 mb-7">
+          <!-- Loader Selector (Auto-Install: Vanilla / Fabric / Forge / NeoForge) -->
+          <div id="loader-tabs" class="glass-soft rounded-2xl p-1.5 grid grid-cols-4 gap-1">
+            <button data-loader="vanilla" class="loader-btn py-1.5 rounded-xl text-[11px] font-bold text-slate-300 hover:text-white transition">Vanilla</button>
+            <button data-loader="fabric" class="loader-btn py-1.5 rounded-xl text-[11px] font-bold text-slate-300 hover:text-white transition">Fabric</button>
+            <button data-loader="forge" class="loader-btn py-1.5 rounded-xl text-[11px] font-bold text-slate-300 hover:text-white transition">Forge</button>
+            <button data-loader="neoforge" class="loader-btn py-1.5 rounded-xl text-[11px] font-bold text-slate-300 hover:text-white transition">NeoForge</button>
+          </div>
+          <!-- Profile Selector + Launch Button -->
+          <div class="glass rounded-2xl p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div class="relative flex-1">
+              <button id="profile-dropdown-btn" class="w-full h-full px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-between gap-2 text-left transition">
+                <div class="min-w-0">
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Active Profile</div>
+                  <div class="text-xs sm:text-sm font-bold text-white truncate" id="selected-profile-label">1.21.4 · Fabric</div>
+                </div>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              </button>
+              <div id="profile-menu" class="hidden absolute left-0 right-0 bottom-full sm:bottom-auto sm:top-full mt-0 sm:mt-2 mb-2 sm:mb-0 glass rounded-xl p-1.5 z-30 border border-white/15">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+            <button id="launch-btn" class="accent-btn px-6 py-3 rounded-xl font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 shrink-0">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+              <span>PLAY</span>
+            </button>
+          </div>
+
+          <!-- Core Main Menu Buttons -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="singleplayer-btn" class="menu-action-btn rounded-xl py-3 px-4 flex items-center justify-center gap-2 text-sm font-semibold text-white">
+              <i data-lucide="user" class="w-4 h-4 text-amber-400"></i>
+              <span>Singleplayer</span>
+            </button>
+            <button data-nav="servers" class="menu-action-btn rounded-xl py-3 px-4 flex items-center justify-center gap-2 text-sm font-semibold text-white">
+              <i data-lucide="globe" class="w-4 h-4 text-cyan-400"></i>
+              <span>Multiplayer</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button id="open-hud-editor-btn" class="menu-action-btn rounded-xl py-2.5 px-3 flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-200">
+              <i data-lucide="layout-template" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>Edit HUD</span>
+            </button>
+            <button data-nav="mods" class="menu-action-btn rounded-xl py-2.5 px-3 flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-200">
+              <i data-lucide="blocks" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span id="home-mod-count">9 Mods</span>
+            </button>
+            <button data-nav="cosmetics" class="menu-action-btn rounded-xl py-2.5 px-3 flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-200">
+              <i data-lucide="shirt" class="w-3.5 h-3.5 text-purple-300"></i>
+              <span>Capes</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Feature Strip (FastClient-style Discover + Stats) -->
+        <div class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-3">
+          <!-- Featured Server Quick Join -->
+          <div class="md:col-span-2 glass-soft rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500/25 to-cyan-500/25 border border-amber-400/30 flex items-center justify-center shrink-0">
+                <i data-lucide="swords" class="w-5 h-5 text-amber-300"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300">Featured</span>
+                  <span class="text-[11px] font-mono-tech text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 3,420 online</span>
+                </div>
+                <div class="text-sm font-bold text-white truncate mt-0.5">EagleSMP &amp; Practice Arena</div>
+                <div class="text-[11px] font-mono-tech text-slate-400 truncate">play.eaglehub.net · 1.20–1.21.11</div>
+              </div>
+            </div>
+            <button data-join-server="EagleSMP &amp; Practice Arena" data-join-ip="play.eaglehub.net" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white flex items-center justify-center gap-1.5 shrink-0 transition">
+              <i data-lucide="log-in" class="w-3.5 h-3.5 text-cyan-400"></i> Quick Join
+            </button>
+          </div>
+
+          <!-- Playtime & Streak -->
+          <div class="glass-soft rounded-2xl p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Today's Playtime</div>
+              <div class="text-lg font-extrabold text-white font-mono-tech mt-0.5">3h 42m</div>
+              <div class="text-[11px] text-amber-300 font-medium flex items-center gap-1 mt-0.5">
+                <i data-lucide="flame" class="w-3 h-3"></i> 12-day streak
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">FPS Boost</div>
+              <div class="text-sm font-bold text-emerald-400 font-mono-tech mt-0.5">+215%</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Sodium Active</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODS VIEW -->
+      <section id="view-mods" class="view-panel hidden w-full max-w-5xl mx-auto">
+        <div class="glass rounded-3xl p-4 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="blocks" class="w-5 h-5" style="color: var(--accent);"></i>
+                Eagle Hub Mods
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Toggle built-in FPS, PvP &amp; HUD modules. Changes reflect live in your HUD Editor.</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="mod-search" type="text" placeholder="Search mods..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-black/35 border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400/60" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 mb-4" id="mod-categories">
+            <!-- Populated by JS -->
+          </div>
+
+          <div id="mods-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[55vh] overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SERVERS VIEW -->
+      <section id="view-servers" class="view-panel hidden w-full max-w-5xl mx-auto">
+        <div class="glass rounded-3xl p-4 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="globe" class="w-5 h-5 text-cyan-400"></i>
+                Multiplayer Servers
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Sample server directory — favorite, copy IP, or add your own custom server.</p>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <div class="relative flex-1 sm:w-52">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="server-search" type="text" placeholder="Filter servers..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-black/35 border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/60" />
+              </div>
+              <button id="add-server-btn" class="px-3.5 py-2 rounded-xl accent-btn text-xs font-bold flex items-center gap-1.5 shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 mb-4" id="server-filters">
+            <!-- Populated by JS -->
+          </div>
+
+          <div id="servers-list" class="flex flex-col gap-2.5 max-h-[54vh] overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- COSMETICS VIEW -->
+      <section id="view-cosmetics" class="view-panel hidden w-full max-w-5xl mx-auto">
+        <div class="glass rounded-3xl p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-5 gap-5 items-stretch">
+          <!-- 3D Character / Cape Preview -->
+          <div class="lg:col-span-2 rounded-2xl bg-black/35 border border-white/10 p-4 flex flex-col items-center justify-between min-h-[300px]">
+            <div class="w-full flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-200 flex items-center gap-1.5"><i data-lucide="box" class="w-3.5 h-3.5 text-cyan-400"></i> 3D Preview</span>
+              <span id="equipped-cape-label" class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 text-[10px] font-semibold border border-amber-400/30">Eagle Gold</span>
+            </div>
+
+            <div class="cape-stage my-6 flex items-center justify-center">
+              <div id="mc-character" class="mc-rig relative w-32 h-52 flex flex-col items-center justify-center">
+                <!-- Aura Glow -->
+                <div id="preview-aura" class="absolute inset-0 -m-5 rounded-full blur-2xl opacity-35 transition-all duration-300" style="background: radial-gradient(circle, #f5a623, transparent 70%);"></div>
+                <!-- Character Front/Back Stylized Voxel Rig -->
+                <div class="relative z-10 flex flex-col items-center">
+                  <!-- Head -->
+                  <div class="w-14 h-14 rounded-sm border border-black/40 shadow-lg relative overflow-hidden" style="background: linear-gradient(135deg, #2d3748, #1a202c);">
+                    <div class="absolute top-5 left-2.5 w-2.5 h-2 bg-cyan-300 shadow-[0_0_8px_#22d3ee]"></div>
+                    <div class="absolute top-5 right-2.5 w-2.5 h-2 bg-cyan-300 shadow-[0_0_8px_#22d3ee]"></div>
+                    <div class="absolute bottom-0 inset-x-0 h-3 bg-amber-400/20"></div>
+                  </div>
+                  <!-- Torso & Cape -->
+                  <div class="relative flex items-start mt-0.5">
+                    <div class="w-5 h-16 rounded-sm bg-slate-800 border border-white/10 -mr-0.5"></div>
+                    <div id="preview-cape" class="w-16 h-24 rounded-sm border border-white/25 shadow-xl relative overflow-hidden transition-all duration-300 flex items-center justify-center" style="background: linear-gradient(180deg, #f5a623 0%, #0f172a 100%);">
+                      <img src="./assets/logo.jpg" alt="" class="w-10 h-10 object-contain opacity-90 mix-blend-screen" />
+                    </div>
+                    <div class="w-5 h-16 rounded-sm bg-slate-800 border border-white/10 -ml-0.5"></div>
+                  </div>
+                  <!-- Legs -->
+                  <div class="flex gap-1 -mt-5 relative z-0">
+                    <div class="w-6 h-14 rounded-sm bg-slate-900 border border-white/10"></div>
+                    <div class="w-6 h-14 rounded-sm bg-slate-900 border border-white/10"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="rotate-left-btn" class="p-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 transition" title="Rotate Left">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              </button>
+              <button id="auto-spin-btn" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white transition">Auto-Rotate</button>
+              <button id="rotate-right-btn" class="p-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 transition" title="Rotate Right">
+                <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Cosmetics Selector -->
+          <div class="lg:col-span-3 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-5 h-5 text-purple-300"></i>
+                  Skins &amp; Capes
+                </h2>
+                <p class="text-xs text-slate-400 mt-0.5">Free Eagle Hub cosmetics with instant preview.</p>
+              </div>
+              <div class="flex gap-1 bg-black/30 p-1 rounded-xl border border-white/5">
+                <button data-cos-tab="capes" class="cos-tab-btn px-3 py-1 rounded-lg text-xs font-semibold nav-pill-active">Capes</button>
+                <button data-cos-tab="auras" class="cos-tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Auras</button>
+              </div>
+            </div>
+
+            <div id="cosmetics-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 flex-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section id="view-settings" class="view-panel hidden w-full max-w-4xl mx-auto">
+        <div class="glass rounded-3xl p-4 sm:p-6">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="sliders-horizontal" class="w-5 h-5 text-amber-400"></i>
+                Client Settings
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Customize Eagle Hub's performance, blur, theme, and sound live.</p>
+            </div>
+            <button id="reset-settings-btn" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 transition">Reset Defaults</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- RAM Allocation -->
+            <div class="glass-soft rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-white">Allocated Memory (RAM)</span>
+                <span id="ram-value" class="text-xs font-mono-tech font-bold text-amber-400">4.0 GB</span>
+              </div>
+              <input id="ram-slider" type="range" min="2" max="16" step="0.5" value="4" class="w-full" />
+              <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono-tech">
+                <span>2 GB</span><span>8 GB (Rec)</span><span>16 GB</span>
+              </div>
+            </div>
+
+            <!-- Glass Blur -->
+            <div class="glass-soft rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-white">Menu Glass Blur</span>
+                <span id="blur-value" class="text-xs font-mono-tech font-bold text-cyan-400">18 px</span>
+              </div>
+              <input id="blur-slider" type="range" min="4" max="32" step="1" value="18" class="w-full" />
+              <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono-tech">
+                <span>Sharp</span><span>Default</span><span>Frosted</span>
+              </div>
+            </div>
+
+            <!-- Accent Theme -->
+            <div class="glass-soft rounded-2xl p-4 md:col-span-2">
+              <div class="text-xs font-bold text-white mb-2.5">Accent Theme</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="theme-buttons">
+                <button data-theme="gold" class="theme-btn px-3 py-2.5 rounded-xl border border-amber-400/50 bg-amber-500/15 text-xs font-bold text-amber-200 flex items-center gap-2 transition">
+                  <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-amber-400 to-cyan-400"></span> Eagle Gold
+                </button>
+                <button data-theme="cyan" class="theme-btn px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-slate-200 flex items-center gap-2 transition">
+                  <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500"></span> Cyber Cyan
+                </button>
+                <button data-theme="crimson" class="theme-btn px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-slate-200 flex items-center gap-2 transition">
+                  <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-rose-500 to-amber-400"></span> Crimson PvP
+                </button>
+                <button data-theme="emerald" class="theme-btn px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-slate-200 flex items-center gap-2 transition">
+                  <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-emerald-400 to-teal-400"></span> Emerald
+                </button>
+              </div>
+            </div>
+
+            <!-- Toggles -->
+            <div class="glass-soft rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-white">Background Parallax</div>
+                <div class="text-[11px] text-slate-400">Subtle camera drift on mouse move</div>
+              </div>
+              <div id="toggle-parallax" class="toggle-track on"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <div class="glass-soft rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-white">Ambient Particles</div>
+                <div class="text-[11px] text-slate-400">Floating twilight embers &amp; dust</div>
+              </div>
+              <div id="toggle-particles" class="toggle-track on"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <div class="glass-soft rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-white">UI Sound Effects</div>
+                <div class="text-[11px] text-slate-400">Crisp synthesized click sounds</div>
+              </div>
+              <div id="toggle-sfx" class="toggle-track on"><div class="toggle-thumb"></div></div>
+            </div>
+
+            <div class="glass-soft rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-white">Always Show HUD Preview</div>
+                <div class="text-[11px] text-slate-400">Display widgets behind menu</div>
+              </div>
+              <div id="toggle-hud-always" class="toggle-track"><div class="toggle-thumb"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Status Footer -->
+    <footer class="w-full px-3 sm:px-6 pb-3 pt-1">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <div class="flex items-center gap-3">
+          <span>Eagle Hub Client <span class="text-slate-500">· Interactive UI Preview</span></span>
+          <span class="hidden sm:inline text-white/15">|</span>
+          <span class="hidden sm:inline font-mono-tech">OpenGL 4.6 · Java 21</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="open-folder-btn" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center gap-1 transition">
+            <i data-lucide="folder-open" class="w-3 h-3 text-amber-400"></i> Folder
+          </button>
+          <button id="screenshot-btn" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center gap-1 transition">
+            <i data-lucide="camera" class="w-3 h-3"></i> Snapshot
+          </button>
+          <button id="quit-btn" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/20 text-rose-300 flex items-center gap-1 transition">
+            <i data-lucide="power" class="w-3 h-3"></i> Quit
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Friends & Chat Slide-Over Drawer -->
+  <aside id="friends-drawer" class="fixed top-0 right-0 h-full w-80 max-w-[90vw] z-50 glass border-l border-white/15 translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="users" class="w-4 h-4 text-cyan-400"></i>
+        <h3 class="text-sm font-bold text-white">Friends &amp; Chat</h3>
+      </div>
+      <button id="close-friends-btn" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div id="friends-list" class="p-3 space-y-2 overflow-y-auto flex-1">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Active Chat Box -->
+    <div id="friend-chat-box" class="hidden border-t border-white/10 bg-black/35 flex flex-col h-60">
+      <div class="px-3 py-2 border-b border-white/10 flex items-center justify-between">
+        <span id="chat-friend-name" class="text-xs font-bold text-white">Chat</span>
+        <button id="close-chat-btn" class="text-[10px] text-slate-400 hover:text-white">Back</button>
+      </div>
+      <div id="chat-messages" class="flex-1 p-3 space-y-2 overflow-y-auto text-xs"></div>
+      <form id="chat-form" class="p-2 border-t border-white/10 flex gap-1.5">
+        <input id="chat-input" type="text" placeholder="Message..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400/60" />
+        <button type="submit" class="px-2.5 py-1.5 rounded-lg accent-btn text-xs font-bold">Send</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Generic Modal (Launch / Singleplayer / Add Server / Account / Quit) -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div id="modal-content" class="glass rounded-3xl p-5 sm:p-6 max-w-md w-full border border-white/15 view-panel"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-12 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ---------- Data & State ----------
+    const MC_VERSIONS = [
+      { ver: '1.21.4', java: 'Java 21', note: 'Latest stable' },
+      { ver: '1.21.1', java: 'Java 21', note: 'Popular modded' },
+      { ver: '1.20.4', java: 'Java 17', note: 'PvP & SMP' },
+      { ver: '1.20.1', java: 'Java 17', note: 'Huge modpack support' },
+      { ver: '1.19.4', java: 'Java 17', note: 'Legacy modern' },
+      { ver: '1.18.2', java: 'Java 17', note: 'Caves & Cliffs' },
+      { ver: '1.16.5', java: 'Java 8', note: 'Classic modded' },
+      { ver: '1.8.9', java: 'Java 8', note: 'BedWars & PvP' },
+    ];
+
+    const LOADERS = [
+      { id: 'vanilla', name: 'Vanilla', color: 'text-emerald-300' },
+      { id: 'fabric', name: 'Fabric', color: 'text-amber-300' },
+      { id: 'forge', name: 'Forge', color: 'text-orange-300' },
+      { id: 'neoforge', name: 'NeoForge', color: 'text-cyan-300' },
+    ];
+
+    const PROFILES = MC_VERSIONS.map(v => ({
+      id: v.ver,
+      name: `Minecraft ${v.ver}`,
+      mcVersion: v.ver,
+      loader: 'fabric',
+      fpsBoost: v.java,
+      desc: v.note,
+    }));
+
+    const INITIAL_MODS = [
+      { id: 'sodium', name: 'Sodium', cat: 'FPS', desc: 'Modern rendering engine for massive frame gains.', enabled: true, impact: 'High' },
+      { id: 'lithium', name: 'Lithium', cat: 'FPS', desc: 'Optimizes game physics & server tick logic.', enabled: true, impact: 'High' },
+      { id: 'immediatelyfast', name: 'ImmediatelyFast', cat: 'FPS', desc: 'Speeds up HUD, text, and entity rendering.', enabled: true, impact: 'Med' },
+      { id: 'ferritecore', name: 'FerriteCore', cat: 'FPS', desc: 'Cuts client memory usage by up to 40%.', enabled: true, impact: 'Med' },
+      { id: 'fps', name: 'FPS Counter', cat: 'HUD', desc: 'Shows real-time frames per second on screen.', enabled: true, widget: 'fps', impact: 'Low' },
+      { id: 'coords', name: 'Coordinates', cat: 'HUD', desc: 'Minimal X/Y/Z and facing readout.', enabled: true, widget: 'coords', impact: 'Low' },
+      { id: 'compass', name: 'Direction Bar', cat: 'HUD', desc: 'Clean top compass indicator.', enabled: true, widget: 'compass', impact: 'Low' },
+      { id: 'keystrokes', name: 'Keystrokes', cat: 'PvP', desc: 'Live WASD + LMB/RMB input display.', enabled: true, widget: 'keystrokes', impact: 'Low' },
+      { id: 'ping', name: 'Ping Indicator', cat: 'HUD', desc: 'Real-time server latency badge.', enabled: true, widget: 'ping', impact: 'Low' },
+      { id: 'zoom', name: 'Smooth Zoom', cat: 'Visuals', desc: 'Cinematic optical zoom with scroll support.', enabled: false, impact: 'Low' },
+      { id: 'fullbright', name: 'Fullbright', cat: 'Visuals', desc: 'Brightens caves & night visibility cleanly.', enabled: false, impact: 'Low' },
+      { id: 'freelook', name: 'Freelook', cat: 'PvP', desc: '360° camera look without turning character.', enabled: false, impact: 'Low' },
+    ];
+
+    const INITIAL_SERVERS = [
+      { id: 's1', name: 'EagleSMP & Practice Arena', ip: 'play.eaglehub.net', mode: 'SMP', players: 3420, max: 5000, ping: 18, version: '1.20–1.21.11', fav: true },
+      { id: 's2', name: 'SkyPvP Legends', ip: 'mc.skypvp.gg', mode: 'PvP', players: 1840, max: 3000, ping: 26, version: '1.21.x', fav: true },
+      { id: 's3', name: 'BedWars Arena', ip: 'bw.veloxmc.net', mode: 'BedWars', players: 5110, max: 8000, ping: 34, version: '1.8.9–1.21', fav: false },
+      { id: 's4', name: 'Obsidian Skyblock', ip: 'sky.obsidianrealm.io', mode: 'Skyblock', players: 920, max: 2000, ping: 42, version: '1.21.4', fav: false },
+      { id: 's5', name: 'Duels & BoxPvP', ip: 'duels.novapvp.org', mode: 'PvP', players: 2310, max: 4000, ping: 29, version: '1.20.4–1.21', fav: false },
+    ];
+
+    const CAPES = [
+      { id: 'eagle-gold', name: 'Eagle Gold', bg: 'linear-gradient(180deg, #f5a623 0%, #0f172a 100%)', aura: '#f5a623' },
+      { id: 'cyber-cyan', name: 'Cyber Cyan', bg: 'linear-gradient(180deg, #06b6d4 0%, #0c1428 100%)', aura: '#22d3ee' },
+      { id: 'void-obsidian', name: 'Void Obsidian', bg: 'linear-gradient(180deg, #4f46e5 0%, #09090b 100%)', aura: '#818cf8' },
+      { id: 'sunset-horizon', name: 'Sunset Horizon', bg: 'linear-gradient(180deg, #fb7185 0%, #f59e0b 55%, #1e1b4b 100%)', aura: '#fb7185' },
+      { id: 'emerald-pulse', name: 'Emerald Pulse', bg: 'linear-gradient(180deg, #10b981 0%, #06281e 100%)', aura: '#34d399' },
+      { id: 'minimal-dark', name: 'Stealth Carbon', bg: 'linear-gradient(180deg, #334155 0%, #090d16 100%)', aura: '#94a3b8' },
+    ];
+
+    const AURAS = [
+      { id: 'aura-gold', name: 'Solar Amber', color: '#f5a623' },
+      { id: 'aura-cyan', name: 'Icy Cyan', color: '#22d3ee' },
+      { id: 'aura-violet', name: 'Arcane Violet', color: '#a855f7' },
+      { id: 'aura-emerald', name: 'Emerald Glow', color: '#10b981' },
+      { id: 'aura-none', name: 'Disabled', color: 'transparent' },
+    ];
+
+    const FRIENDS = [
+      { id: 'f1', name: 'AaravPvP', status: 'In Game · BedWars', online: true, messages: [{ from: 'them', text: 'Bro jump on EagleSMP!' }] },
+      { id: 'f2', name: 'ZainCraft', status: 'In Menu · Eagle Hub', online: true, messages: [{ from: 'them', text: 'This new UI looks insane 🔥' }] },
+      { id: 'f3', name: 'KiraBuilds', status: 'In Game · SMP', online: true, messages: [{ from: 'them', text: 'Need help with the fortress roof.' }] },
+      { id: 'f4', name: 'ShadowX', status: 'Idle · 12m', online: true, messages: [] },
+      { id: 'f5', name: 'RohanYT', status: 'Offline · 3h ago', online: false, messages: [] },
+    ];
+
+    const THEMES = {
+      gold: { accent: '#f5a623', accent2: '#22d3ee', rgb: '245, 166, 35', glow: 'rgba(245, 166, 35, 0.35)' },
+      cyan: { accent: '#22d3ee', accent2: '#3b82f6', rgb: '34, 211, 238', glow: 'rgba(34, 211, 238, 0.38)' },
+      crimson: { accent: '#f43f5e', accent2: '#f59e0b', rgb: '244, 63, 94', glow: 'rgba(244, 63, 94, 0.36)' },
+      emerald: { accent: '#10b981', accent2: '#2dd4bf', rgb: '16, 185, 129', glow: 'rgba(16, 185, 129, 0.36)' },
+    };
+
+    const state = {
+      view: 'home',
+      profileId: '1.21.4',
+      loader: 'fabric',
+      mods: JSON.parse(JSON.stringify(INITIAL_MODS)),
+      modCat: 'All',
+      modQuery: '',
+      servers: JSON.parse(JSON.stringify(INITIAL_SERVERS)),
+      serverFilter: 'All',
+      serverQuery: '',
+      cosTab: 'capes',
+      capeId: 'eagle-gold',
+      auraId: 'aura-gold',
+      charAngle: 18,
+      autoSpin: false,
+      account: { name: 'EaglePilot', avatar: 'EH' },
+      activeFriendId: null,
+      settings: {
+        ram: 4,
+        blur: 18,
+        theme: 'gold',
+        parallax: true,
+        particles: true,
+        sfx: true,
+        hudAlways: false,
+      },
+      hudEditing: false,
+      hudSnap: true,
+    };
+
+    // Load saved settings safely
+    try {
+      const saved = localStorage.getItem('eagle_hub_settings_v1');
+      if (saved) Object.assign(state.settings, JSON.parse(saved));
+    } catch (e) {}
+
+    function saveSettings() {
+      try {
+        localStorage.setItem('eagle_hub_settings_v1', JSON.stringify(state.settings));
+      } catch (e) {}
+    }
+
+    // ---------- Synthesized Audio (Web Audio API) ----------
+    let audioCtx = null;
+    function playClick(freq = 560, duration = 0.045) {
+      if (!state.settings.sfx) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.65, audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // ---------- Toast ----------
+    function showToast(msg, icon = 'check-circle-2') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'glass rounded-xl px-4 py-2 text-xs font-semibold text-white flex items-center gap-2 border border-white/15 shadow-2xl view-panel';
+      el.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 text-amber-400"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      lucide.createIcons({ nodes: [el] });
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    // ---------- Modal ----------
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = html;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      lucide.createIcons({ nodes: [content] });
+    }
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    // ---------- Navigation ----------
+    function switchView(viewName) {
+      playClick(620, 0.04);
+      state.view = viewName;
+      document.querySelectorAll('.view-panel').forEach(sec => {
+        if (sec.id && sec.id.startsWith('view-')) sec.classList.add('hidden');
+      });
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.remove('view-panel');
+        void target.offsetWidth;
+        target.classList.add('view-panel');
+      }
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('nav-pill-active', btn.dataset.nav === viewName);
+        if (btn.dataset.nav !== viewName) {
+          btn.classList.add('text-slate-300');
+        } else {
+          btn.classList.remove('text-slate-300');
+        }
+      });
+      document.getElementById('mobile-nav').classList.add('hidden');
+      if (viewName === 'mods') renderMods();
+      if (viewName === 'servers') renderServers();
+      if (viewName === 'cosmetics') renderCosmetics();
+      updateHudVisibility();
+    }
+
+    document.querySelectorAll('[data-nav]').forEach(el => {
+      el.addEventListener('click', () => switchView(el.dataset.nav));
+    });
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      playClick(500);
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    });
+
+    // ---------- Profile Dropdown & Launch ----------
+    function renderLoaderTabs() {
+      document.querySelectorAll('.loader-btn').forEach(btn => {
+        const active = btn.dataset.loader === state.loader;
+        btn.classList.toggle('nav-pill-active', active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+    }
+
+    document.querySelectorAll('.loader-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.loader;
+        if (next === 'neoforge') {
+          const [maj, min, pat] = state.profileId.split('.').map(n => parseInt(n, 10) || 0);
+          if (min < 20 || (min === 20 && pat < 2)) {
+            showToast('NeoForge requires 1.20.2+ — switched to 1.21.1', 'info');
+            state.profileId = '1.21.1';
+          }
+        }
+        state.loader = next;
+        playClick(640);
+        renderLoaderTabs();
+        renderProfileMenu();
+      });
+    });
+
+    function renderProfileMenu() {
+      const active = PROFILES.find(p => p.id === state.profileId) || PROFILES[0];
+      const loaderObj = LOADERS.find(l => l.id === state.loader) || LOADERS[0];
+      document.getElementById('selected-profile-label').textContent = `${active.mcVersion} · ${loaderObj.name}`;
+      renderLoaderTabs();
+      const menu = document.getElementById('profile-menu');
+      menu.innerHTML = PROFILES.map(p => `
+        <button data-profile-id="${p.id}" class="w-full px-3 py-2 rounded-lg text-left hover:bg-white/10 flex items-center justify-between gap-2 transition ${p.id === state.profileId ? 'bg-white/10 border border-amber-400/35' : ''}">
+          <div>
+            <div class="text-xs font-bold text-white">${p.name}</div>
+            <div class="text-[10px] text-slate-400">${p.desc}</div>
+          </div>
+          <span class="text-[10px] font-mono-tech font-bold text-emerald-400">${p.fpsBoost}</span>
+        </button>
+      `).join('');
+      menu.querySelectorAll('[data-profile-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playClick(680);
+          state.profileId = btn.dataset.profileId;
+          menu.classList.add('hidden');
+          renderProfileMenu();
+          showToast(`Selected profile: ${PROFILES.find(x => x.id === state.profileId).name}`, 'layers');
+        });
+      });
+    }
+
+    document.getElementById('profile-dropdown-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      playClick(520);
+      document.getElementById('profile-menu').classList.toggle('hidden');
+    });
+    document.addEventListener('click', () => {
+      document.getElementById('profile-menu').classList.add('hidden');
+    });
+
+    function triggerLaunch(label, subtitle, serverIp = '') {
+      playClick(760, 0.08);
+      const loaderObj = LOADERS.find(l => l.id === state.loader) || LOADERS[0];
+      openModal(`
+        <div class="text-center py-2">
+          <div class="w-16 h-16 rounded-2xl mx-auto mb-3 overflow-hidden border border-amber-400/40 shadow-lg">
+            <img src="./assets/logo.jpg" alt="" class="w-full h-full object-cover" />
+          </div>
+          <h3 class="text-lg font-extrabold text-white">${label}</h3>
+          <p class="text-xs text-slate-400 mt-1" id="launch-status-text">${subtitle}</p>
+          <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden mt-5">
+            <div id="launch-progress-bar" class="h-full rounded-full transition-all duration-150" style="width: 4%; background: linear-gradient(90deg, var(--accent), var(--accent-2));"></div>
+          </div>
+          <div class="flex justify-between text-[10px] font-mono-tech text-slate-400 mt-2 gap-2">
+            <span id="launch-step" class="truncate text-left">Preparing ${loaderObj.name}...</span>
+            <span id="launch-pct" class="shrink-0">4%</span>
+          </div>
+          <button onclick="closeModal()" class="mt-5 px-4 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-slate-200 transition">Hide</button>
+        </div>
+      `);
+
+      // Real Electron launcher path (Auto Java + Vanilla / Fabric / Forge / NeoForge)
+      if (window.eagleAPI && window.eagleAPI.launchMinecraft) {
+        let unsubscribe = null;
+        if (window.eagleAPI.onLaunchProgress) {
+          unsubscribe = window.eagleAPI.onLaunchProgress((p) => {
+            const bar = document.getElementById('launch-progress-bar');
+            const stepEl = document.getElementById('launch-step');
+            const pctEl = document.getElementById('launch-pct');
+            if (!bar) return;
+            if (typeof p.percent === 'number') {
+              bar.style.width = `${p.percent}%`;
+              if (pctEl) pctEl.textContent = `${p.percent}%`;
+            }
+            if (p.step && stepEl) stepEl.textContent = p.step;
+          });
+        }
+        window.eagleAPI.launchMinecraft({
+          mcVersion: state.profileId,
+          loader: state.loader,
+          username: state.account.name,
+          ram: state.settings.ram,
+          serverIp,
+        }).then((res) => {
+          if (unsubscribe) unsubscribe();
+          if (res && res.ok) {
+            const bar = document.getElementById('launch-progress-bar');
+            if (bar) bar.style.width = '100%';
+            const stepEl = document.getElementById('launch-step');
+            if (stepEl) stepEl.textContent = 'Minecraft launched!';
+            const pctEl = document.getElementById('launch-pct');
+            if (pctEl) pctEl.textContent = '100%';
+            setTimeout(() => { closeModal(); showToast(`Launched ${state.profileId} (${loaderObj.name})!`, 'rocket'); }, 1200);
+          } else {
+            const errMsg = (res && res.error) ? res.error : 'Unknown launch error';
+            const stepEl = document.getElementById('launch-step');
+            if (stepEl) {
+              stepEl.textContent = errMsg;
+              stepEl.classList.add('text-rose-400');
+            }
+            showToast('Launch failed: ' + errMsg.slice(0, 60), 'alert-triangle');
+          }
+        }).catch((err) => {
+          if (unsubscribe) unsubscribe();
+          showToast('Launch error: ' + String(err).slice(0, 60), 'alert-triangle');
+        });
+        return;
+      }
+
+      // Browser preview fallback simulation
+      const steps = [
+        { p: 24, t: 'Checking Java runtime (auto-install in desktop app)...' },
+        { p: 52, t: `Preparing ${loaderObj.name} for Minecraft ${state.profileId}...` },
+        { p: 79, t: 'Allocating ' + state.settings.ram.toFixed(1) + ' GB RAM...' },
+        { p: 100, t: 'Ready! (Run desktop .exe to launch real game)' },
+      ];
+      let i = 0;
+      const timer = setInterval(() => {
+        if (!document.getElementById('launch-progress-bar')) {
+          clearInterval(timer);
+          return;
+        }
+        if (i < steps.length) {
+          document.getElementById('launch-progress-bar').style.width = steps[i].p + '%';
+          document.getElementById('launch-step').textContent = steps[i].t;
+          document.getElementById('launch-pct').textContent = steps[i].p + '%';
+          i++;
+        } else {
+          clearInterval(timer);
+          setTimeout(() => {
+            closeModal();
+            showToast(`${label} — preview complete!`, 'rocket');
+          }, 550);
+        }
+      }, 480);
+    }
+
+    document.getElementById('launch-btn').addEventListener('click', () => {
+      const p = PROFILES.find(x => x.id === state.profileId) || PROFILES[0];
+      triggerLaunch(`Launching Eagle Hub`, `MC ${state.profileId} · ${state.loader.toUpperCase()} · ${state.account.name}`);
+    });
+
+    document.getElementById('singleplayer-btn').addEventListener('click', () => {
+      triggerLaunch('Singleplayer Worlds', 'Loading local world index (Preview)...');
+    });
+
+    document.querySelectorAll('[data-join-server]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        triggerLaunch(`Connecting to ${btn.dataset.joinServer}`, btn.dataset.joinIp, btn.dataset.joinIp);
+      });
+    });
+
+    // ---------- Mods View ----------
+    function renderMods() {
+      const activeCount = state.mods.filter(m => m.enabled).length;
+      document.getElementById('home-mod-count').textContent = `${activeCount} Mods`;
+
+      const cats = ['All', 'FPS', 'PvP', 'HUD', 'Visuals'];
+      document.getElementById('mod-categories').innerHTML = cats.map(c => `
+        <button data-mod-cat="${c}" class="px-3 py-1 rounded-lg text-xs font-semibold transition ${state.modCat === c ? 'nav-pill-active' : 'bg-white/5 text-slate-400 hover:text-white border border-white/5'}">${c}</button>
+      `).join('');
+      document.querySelectorAll('[data-mod-cat]').forEach(b => {
+        b.addEventListener('click', () => {
+          playClick(540);
+          state.modCat = b.dataset.modCat;
+          renderMods();
+        });
+      });
+
+      const q = state.modQuery.trim().toLowerCase();
+      const filtered = state.mods.filter(m => {
+        const matchCat = state.modCat === 'All' || m.cat === state.modCat;
+        const matchQ = !q || m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('mods-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">No mods match "${state.modQuery}".</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => `
+        <div class="glass-soft rounded-2xl p-3.5 flex flex-col justify-between gap-3 border ${m.enabled ? 'border-amber-400/30' : 'border-white/5'} transition hover:border-white/20">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-bold text-white">${m.name}</span>
+                <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-white/10 text-slate-300">${m.cat}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">${m.desc}</p>
+            </div>
+            <button data-toggle-mod="${m.id}" class="toggle-track ${m.enabled ? 'on' : ''}" aria-label="Toggle ${m.name}">
+              <div class="toggle-thumb"></div>
+            </button>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-mono-tech text-slate-500">
+            <span>FPS Impact: <span class="${m.impact === 'High' ? 'text-emerald-400' : 'text-slate-300'}">${m.impact}</span></span>
+            <span class="${m.enabled ? 'text-amber-300 font-semibold' : ''}">${m.enabled ? 'ENABLED' : 'OFF'}</span>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-toggle-mod]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mod = state.mods.find(x => x.id === btn.dataset.toggleMod);
+          if (!mod) return;
+          mod.enabled = !mod.enabled;
+          playClick(mod.enabled ? 680 : 420);
+          renderMods();
+          updateHudVisibility();
+        });
+      });
+    }
+
+    document.getElementById('mod-search').addEventListener('input', (e) => {
+      state.modQuery = e.target.value;
+      renderMods();
+    });
+
+    // ---------- Servers View ----------
+    function renderServers() {
+      const filters = ['All', 'Favorites', 'SMP', 'PvP', 'BedWars', 'Skyblock'];
+      document.getElementById('server-filters').innerHTML = filters.map(f => `
+        <button data-srv-filter="${f}" class="px-3 py-1 rounded-lg text-xs font-semibold transition ${state.serverFilter === f ? 'nav-pill-active' : 'bg-white/5 text-slate-400 hover:text-white border border-white/5'}">${f}</button>
+      `).join('');
+      document.querySelectorAll('[data-srv-filter]').forEach(b => {
+        b.addEventListener('click', () => {
+          playClick(540);
+          state.serverFilter = b.dataset.srvFilter;
+          renderServers();
+        });
+      });
+
+      const q = state.serverQuery.trim().toLowerCase();
+      const list = state.servers.filter(s => {
+        const matchF = state.serverFilter === 'All' || (state.serverFilter === 'Favorites' ? s.fav : s.mode === state.serverFilter);
+        const matchQ = !q || s.name.toLowerCase().includes(q) || s.ip.toLowerCase().includes(q);
+        return matchF && matchQ;
+      });
+
+      const container = document.getElementById('servers-list');
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No servers found. Try adding one!</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(s => `
+        <div class="glass-soft rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-cyan-400/35 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <button data-fav-srv="${s.id}" class="p-1.5 rounded-lg hover:bg-white/10 transition shrink-0" title="Favorite">
+              <i data-lucide="star" class="w-4 h-4 ${s.fav ? 'text-amber-400 fill-amber-400' : 'text-slate-500'}"></i>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold text-white truncate">${s.name}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/20">${s.mode}</span>
+              </div>
+              <div class="text-[11px] font-mono-tech text-slate-400 mt-0.5 flex items-center gap-2 flex-wrap">
+                <span>${s.ip}</span>
+                <span class="text-white/20">·</span>
+                <span>${s.version}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+            <div class="text-right font-mono-tech leading-tight">
+              <div class="text-xs font-bold text-white">${s.players.toLocaleString()} <span class="text-slate-500 text-[10px]">online</span></div>
+              <div class="text-[10px] ${s.ping < 30 ? 'text-emerald-400' : 'text-amber-300'}">${s.ping} ms</div>
+            </div>
+            <button data-copy-ip="${s.ip}" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 transition" title="Copy IP">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-connect-srv="${s.id}" class="px-3.5 py-2 rounded-xl accent-btn text-xs font-bold flex items-center gap-1.5">
+              Join
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons({ nodes: [container] });
+
+      container.querySelectorAll('[data-fav-srv]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const srv = state.servers.find(x => x.id === btn.dataset.favSrv);
+          if (srv) { srv.fav = !srv.fav; playClick(650); renderServers(); }
+        });
+      });
+
+      container.querySelectorAll('[data-copy-ip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ip = btn.dataset.copyIp;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ip).catch(() => fallbackCopy(ip));
+          } else {
+            fallbackCopy(ip);
+          }
+          playClick(700);
+          showToast(`Copied ${ip}`, 'copy');
+        });
+      });
+
+      container.querySelectorAll('[data-connect-srv]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const srv = state.servers.find(x => x.id === btn.dataset.connectSrv);
+          if (srv) triggerLaunch(`Connecting to ${srv.name}`, srv.ip, srv.ip);
+        });
+      });
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+    }
+
+    document.getElementById('server-search').addEventListener('input', (e) => {
+      state.serverQuery = e.target.value;
+      renderServers();
+    });
+
+    document.getElementById('add-server-btn').addEventListener('click', () => {
+      playClick(580);
+      openModal(`
+        <h3 class="text-base font-extrabold text-white mb-3 flex items-center gap-2">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-cyan-400"></i> Add Custom Server
+        </h3>
+        <form id="add-server-form" class="space-y-3">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-300">Server Name</label>
+            <input id="new-srv-name" required placeholder="My SMP Server" class="w-full mt-1 px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-300">Server Address / IP</label>
+            <input id="new-srv-ip" required placeholder="play.example.com" class="w-full mt-1 px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs font-mono-tech text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-300">Mode</label>
+            <select id="new-srv-mode" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400">
+              <option value="SMP">SMP</option>
+              <option value="PvP">PvP</option>
+              <option value="BedWars">BedWars</option>
+              <option value="Skyblock">Skyblock</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold text-slate-300">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl accent-btn text-xs font-bold">Add Server</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('add-server-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-srv-name').value.trim();
+        const ip = document.getElementById('new-srv-ip').value.trim();
+        const mode = document.getElementById('new-srv-mode').value;
+        state.servers.unshift({
+          id: 'srv-' + Date.now(),
+          name, ip, mode,
+          players: 128, max: 500, ping: 24, version: '1.21.x', fav: true
+        });
+        closeModal();
+        renderServers();
+        showToast(`Added ${name}`, 'server');
+      });
+    });
+
+    // ---------- Cosmetics View ----------
+    function renderCosmetics() {
+      document.querySelectorAll('.cos-tab-btn').forEach(btn => {
+        const active = btn.dataset.cosTab === state.cosTab;
+        btn.classList.toggle('nav-pill-active', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+
+      const cape = CAPES.find(c => c.id === state.capeId) || CAPES[0];
+      const aura = AURAS.find(a => a.id === state.auraId) || AURAS[0];
+      document.getElementById('preview-cape').style.background = cape.bg;
+      document.getElementById('preview-aura').style.background = `radial-gradient(circle, ${aura.color}, transparent 70%)`;
+      document.getElementById('equipped-cape-label').textContent = cape.name;
+      document.getElementById('mc-character').style.transform = `rotateY(${state.charAngle}deg)`;
+
+      const grid = document.getElementById('cosmetics-grid');
+      if (state.cosTab === 'capes') {
+        grid.innerHTML = CAPES.map(c => `
+          <button data-pick-cape="${c.id}" class="glass-soft rounded-2xl p-3 flex flex-col items-center gap-2 border transition ${c.id === state.capeId ? 'border-amber-400/70 bg-amber-500/10' : 'border-white/10 hover:border-white/25'}">
+            <div class="w-12 h-16 rounded-md border border-white/20 shadow-md" style="background: ${c.bg};"></div>
+            <div class="text-xs font-bold text-white">${c.name}</div>
+            <span class="text-[10px] ${c.id === state.capeId ? 'text-amber-300 font-semibold' : 'text-slate-500'}">${c.id === state.capeId ? 'Equipped' : 'Equip'}</span>
+          </button>
+        `).join('');
+        grid.querySelectorAll('[data-pick-cape]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.capeId = btn.dataset.pickCape;
+            playClick(660);
+            renderCosmetics();
+          });
+        });
+      } else {
+        grid.innerHTML = AURAS.map(a => `
+          <button data-pick-aura="${a.id}" class="glass-soft rounded-2xl p-3 flex flex-col items-center gap-2 border transition ${a.id === state.auraId ? 'border-cyan-400/70 bg-cyan-500/10' : 'border-white/10 hover:border-white/25'}">
+            <div class="w-12 h-12 rounded-full border border-white/20" style="background: ${a.color === 'transparent' ? 'rgba(255,255,255,0.06)' : `radial-gradient(circle, ${a.color}, transparent 75%)`};"></div>
+            <div class="text-xs font-bold text-white">${a.name}</div>
+            <span class="text-[10px] ${a.id === state.auraId ? 'text-cyan-300 font-semibold' : 'text-slate-500'}">${a.id === state.auraId ? 'Active' : 'Select'}</span>
+          </button>
+        `).join('');
+        grid.querySelectorAll('[data-pick-aura]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.auraId = btn.dataset.pickAura;
+            playClick(640);
+            renderCosmetics();
+          });
+        });
+      }
+    }
+
+    document.querySelectorAll('.cos-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playClick(530);
+        state.cosTab = btn.dataset.cosTab;
+        renderCosmetics();
+      });
+    });
+
+    document.getElementById('rotate-left-btn').addEventListener('click', () => {
+      state.charAngle -= 30;
+      document.getElementById('mc-character').style.transform = `rotateY(${state.charAngle}deg)`;
+    });
+    document.getElementById('rotate-right-btn').addEventListener('click', () => {
+      state.charAngle += 30;
+      document.getElementById('mc-character').style.transform = `rotateY(${state.charAngle}deg)`;
+    });
+    let spinTimer = null;
+    document.getElementById('auto-spin-btn').addEventListener('click', (e) => {
+      state.autoSpin = !state.autoSpin;
+      e.target.textContent = state.autoSpin ? 'Stop Spin' : 'Auto-Rotate';
+      if (spinTimer) clearInterval(spinTimer);
+      if (state.autoSpin) {
+        spinTimer = setInterval(() => {
+          if (state.view !== 'cosmetics') return;
+          state.charAngle += 6;
+          document.getElementById('mc-character').style.transform = `rotateY(${state.charAngle}deg)`;
+        }, 60);
+      }
+    });
+
+    // ---------- Settings ----------
+    function applySettings() {
+      const t = THEMES[state.settings.theme] || THEMES.gold;
+      document.documentElement.style.setProperty('--accent', t.accent);
+      document.documentElement.style.setProperty('--accent-2', t.accent2);
+      document.documentElement.style.setProperty('--accent-rgb', t.rgb);
+      document.documentElement.style.setProperty('--accent-glow', t.glow);
+      document.documentElement.style.setProperty('--glass-blur', `${state.settings.blur}px`);
+
+      document.getElementById('ram-slider').value = state.settings.ram;
+      document.getElementById('ram-value').textContent = `${Number(state.settings.ram).toFixed(1)} GB`;
+      document.getElementById('blur-slider').value = state.settings.blur;
+      document.getElementById('blur-value').textContent = `${state.settings.blur} px`;
+
+      document.getElementById('toggle-parallax').classList.toggle('on', state.settings.parallax);
+      document.getElementById('toggle-particles').classList.toggle('on', state.settings.particles);
+      document.getElementById('toggle-sfx').classList.toggle('on', state.settings.sfx);
+      document.getElementById('toggle-hud-always').classList.toggle('on', state.settings.hudAlways);
+
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        const active = btn.dataset.theme === state.settings.theme;
+        btn.style.borderColor = active ? t.accent : 'rgba(255,255,255,0.1)';
+        btn.style.background = active ? `rgba(${t.rgb}, 0.16)` : 'rgba(255,255,255,0.05)';
+      });
+
+      updateHudVisibility();
+      saveSettings();
+    }
+
+    document.getElementById('ram-slider').addEventListener('input', (e) => {
+      state.settings.ram = parseFloat(e.target.value);
+      applySettings();
+    });
+    document.getElementById('blur-slider').addEventListener('input', (e) => {
+      state.settings.blur = parseInt(e.target.value, 10);
+      applySettings();
+    });
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.settings.theme = btn.dataset.theme;
+        playClick(640);
+        applySettings();
+      });
+    });
+
+    function bindToggle(id, key) {
+      document.getElementById(id).addEventListener('click', () => {
+        state.settings[key] = !state.settings[key];
+        playClick(state.settings[key] ? 640 : 420);
+        applySettings();
+      });
+    }
+    bindToggle('toggle-parallax', 'parallax');
+    bindToggle('toggle-particles', 'particles');
+    bindToggle('toggle-sfx', 'sfx');
+    bindToggle('toggle-hud-always', 'hudAlways');
+
+    document.getElementById('reset-settings-btn').addEventListener('click', () => {
+      state.settings = { ram: 4, blur: 18, theme: 'gold', parallax: true, particles: true, sfx: true, hudAlways: false };
+      playClick(480);
+      applySettings();
+      showToast('Settings reset to defaults', 'rotate-ccw');
+    });
+
+    // ---------- Friends & Chat Drawer ----------
+    function renderFriends() {
+      const onlineCount = FRIENDS.filter(f => f.online).length;
+      document.getElementById('online-friends-badge').textContent = onlineCount;
+      const list = document.getElementById('friends-list');
+      list.innerHTML = FRIENDS.map(f => `
+        <button data-friend-id="${f.id}" class="w-full p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 flex items-center justify-between gap-2 text-left transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="relative w-8 h-8 rounded-lg bg-gradient-to-br from-slate-700 to-slate-900 border border-white/15 flex items-center justify-center text-xs font-bold text-white shrink-0">
+              ${f.name.slice(0, 2).toUpperCase()}
+              <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#090d16] ${f.online ? 'bg-emerald-400' : 'bg-slate-500'}"></span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${f.name}</div>
+              <div class="text-[10px] text-slate-400 truncate">${f.status}</div>
+            </div>
+          </div>
+          <i data-lucide="message-square" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+        </button>
+      `).join('');
+      lucide.createIcons({ nodes: [list] });
+
+      list.querySelectorAll('[data-friend-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeFriendId = btn.dataset.friendId;
+          playClick(600);
+          renderFriendChat();
+        });
+      });
+    }
+
+    function renderFriendChat() {
+      const f = FRIENDS.find(x => x.id === state.activeFriendId);
+      const box = document.getElementById('friend-chat-box');
+      if (!f) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      document.getElementById('chat-friend-name').textContent = `${f.name} · ${f.online ? 'Online' : 'Offline'}`;
+      const msgs = document.getElementById('chat-messages');
+      msgs.innerHTML = f.messages.length
+        ? f.messages.map(m => `
+            <div class="flex ${m.from === 'me' ? 'justify-end' : 'justify-start'}">
+              <span class="px-2.5 py-1.5 rounded-xl max-w-[85%] ${m.from === 'me' ? 'bg-amber-500/25 text-amber-100 border border-amber-400/30' : 'bg-white/10 text-slate-100'}">${m.text}</span>
+            </div>
+          `).join('')
+        : `<div class="text-center text-slate-500 py-4">Say hi to ${f.name}!</div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    document.getElementById('friends-toggle-btn').addEventListener('click', () => {
+      playClick(540);
+      renderFriends();
+      document.getElementById('friends-drawer').classList.remove('translate-x-full');
+    });
+    document.getElementById('close-friends-btn').addEventListener('click', () => {
+      document.getElementById('friends-drawer').classList.add('translate-x-full');
+    });
+    document.getElementById('close-chat-btn').addEventListener('click', () => {
+      state.activeFriendId = null;
+      renderFriendChat();
+    });
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      const f = FRIENDS.find(x => x.id === state.activeFriendId);
+      if (!text || !f) return;
+      f.messages.push({ from: 'me', text });
+      input.value = '';
+      playClick(680);
+      renderFriendChat();
+      if (f.online) {
+        setTimeout(() => {
+          f.messages.push({ from: 'them', text: 'On my way! Queueing now.' });
+          if (state.activeFriendId === f.id) renderFriendChat();
+        }, 900);
+      }
+    });
+
+    // ---------- Account Modal ----------
+    document.getElementById('account-btn').addEventListener('click', () => {
+      playClick(560);
+      openModal(`
+        <h3 class="text-base font-extrabold text-white mb-3 flex items-center gap-2">
+          <i data-lucide="user-circle" class="w-4 h-4 text-amber-400"></i> Switch Player Profile
+        </h3>
+        <div class="space-y-2 mb-4">
+          ${['EaglePilot', 'SkyStryker', 'NightHawk_PK'].map(n => `
+            <button data-pick-acc="${n}" class="w-full px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border ${state.account.name === n ? 'border-amber-400/60' : 'border-white/10'} flex items-center justify-between text-xs font-bold text-white transition">
+              <span>${n}</span>
+              ${state.account.name === n ? '<span class="text-amber-300 text-[10px]">ACTIVE</span>' : ''}
+            </button>
+          `).join('')}
+        </div>
+        <div class="flex justify-end">
+          <button onclick="closeModal()" class="px-4 py-1.5 rounded-xl bg-white/10 text-xs font-semibold text-slate-200">Close</button>
+        </div>
+      `);
+      document.querySelectorAll('[data-pick-acc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = btn.dataset.pickAcc;
+          state.account = { name, avatar: name.slice(0, 2).toUpperCase() };
+          document.getElementById('account-name').textContent = name;
+          document.getElementById('account-avatar').textContent = state.account.avatar;
+          closeModal();
+          showToast(`Signed in as ${name}`, 'user-check');
+        });
+      });
+    });
+
+    // ---------- Footer Actions ----------
+    document.getElementById('open-folder-btn').addEventListener('click', () => {
+      playClick(540);
+      if (window.eagleAPI && window.eagleAPI.openGameDir) {
+        window.eagleAPI.openGameDir();
+      } else {
+        showToast('Game folder opens in the Electron desktop app', 'folder-open');
+      }
+    });
+    document.getElementById('screenshot-btn').addEventListener('click', () => {
+      playClick(820, 0.06);
+      const flash = document.createElement('div');
+      flash.className = 'fixed inset-0 z-[70] bg-white/60 pointer-events-none transition-opacity duration-300';
+      document.body.appendChild(flash);
+      requestAnimationFrame(() => flash.style.opacity = '0');
+      setTimeout(() => flash.remove(), 350);
+      showToast('Menu snapshot captured!', 'camera');
+    });
+
+    document.getElementById('quit-btn').addEventListener('click', () => {
+      playClick(420);
+      openModal(`
+        <h3 class="text-base font-extrabold text-white mb-2">Quit Eagle Hub?</h3>
+        <p class="text-xs text-slate-400 mb-4">Your active settings and HUD layout are saved locally for this preview.</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white">Stay</button>
+          <button onclick="closeModal(); if (window.eagleAPI) { window.eagleAPI.close(); } else { showToast('Client session ended', 'power'); }" class="px-4 py-2 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-xs font-bold text-white">Quit</button>
+        </div>
+      `);
+    });
+
+    // ---------- HUD Editor (Drag & Drop) ----------
+    const defaultPositions = {
+      fps: { top: '16px', left: '16px', right: 'auto', bottom: 'auto', transform: 'none' },
+      coords: { top: '56px', left: '16px', right: 'auto', bottom: 'auto', transform: 'none' },
+      compass: { top: '16px', left: '50%', right: 'auto', bottom: 'auto', transform: 'translateX(-50%)' },
+      keystrokes: { top: 'auto', left: '16px', right: 'auto', bottom: '84px', transform: 'none' },
+      ping: { top: '16px', left: 'auto', right: '16px', bottom: 'auto', transform: 'none' },
+    };
+
+    function updateHudVisibility() {
+      const overlay = document.getElementById('hud-overlay');
+      const grid = document.getElementById('hud-grid-bg');
+      const bar = document.getElementById('hud-editor-bar');
+      const shell = document.getElementById('client-shell');
+
+      const show = state.hudEditing || state.settings.hudAlways;
+      overlay.classList.toggle('hidden', !show);
+      grid.classList.toggle('hidden', !state.hudEditing);
+      bar.classList.toggle('hidden', !state.hudEditing);
+      shell.style.opacity = state.hudEditing ? '0.18' : '1';
+      shell.style.pointerEvents = state.hudEditing ? 'none' : 'auto';
+
+      state.mods.forEach(m => {
+        if (!m.widget) return;
+        const w = document.getElementById(`widget-${m.widget}`);
+        if (w) {
+          w.classList.toggle('hidden', !m.enabled);
+          w.classList.toggle('editing', state.hudEditing);
+          w.style.pointerEvents = state.hudEditing ? 'auto' : 'none';
+        }
+      });
+    }
+
+    function openHudEditor() {
+      state.hudEditing = true;
+      playClick(640);
+      updateHudVisibility();
+    }
+    document.getElementById('open-hud-editor-btn').addEventListener('click', openHudEditor);
+    document.getElementById('mobile-hud-btn').addEventListener('click', () => {
+      document.getElementById('mobile-nav').classList.add('hidden');
+      openHudEditor();
+    });
+    document.getElementById('hud-done-btn').addEventListener('click', () => {
+      state.hudEditing = false;
+      playClick(720);
+      updateHudVisibility();
+      showToast('HUD layout saved!', 'layout-template');
+    });
+    document.getElementById('hud-snap-btn').addEventListener('click', (e) => {
+      state.hudSnap = !state.hudSnap;
+      e.target.textContent = `Snap: ${state.hudSnap ? 'ON' : 'OFF'}`;
+      playClick(540);
+    });
+    document.getElementById('hud-reset-btn').addEventListener('click', () => {
+      Object.entries(defaultPositions).forEach(([k, pos]) => {
+        const el = document.getElementById(`widget-${k}`);
+        if (!el) return;
+        Object.assign(el.style, pos);
+      });
+      playClick(500);
+      showToast('HUD positions reset', 'rotate-ccw');
+    });
+
+    // Pointer drag for HUD widgets
+    document.querySelectorAll('.hud-widget').forEach(widget => {
+      let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+      widget.addEventListener('pointerdown', (e) => {
+        if (!state.hudEditing) return;
+        dragging = true;
+        const rect = widget.getBoundingClientRect();
+        widget.style.transform = 'none';
+        widget.style.right = 'auto';
+        widget.style.bottom = 'auto';
+        widget.style.left = rect.left + 'px';
+        widget.style.top = rect.top + 'px';
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = rect.left;
+        origY = rect.top;
+        widget.setPointerCapture(e.pointerId);
+      });
+      widget.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        let nx = origX + (e.clientX - startX);
+        let ny = origY + (e.clientY - startY);
+        if (state.hudSnap) {
+          nx = Math.round(nx / 10) * 10;
+          ny = Math.round(ny / 10) * 10;
+        }
+        nx = Math.max(4, Math.min(window.innerWidth - widget.offsetWidth - 4, nx));
+        ny = Math.max(4, Math.min(window.innerHeight - widget.offsetHeight - 4, ny));
+        widget.style.left = nx + 'px';
+        widget.style.top = ny + 'px';
+      });
+      widget.addEventListener('pointerup', () => { dragging = false; });
+    });
+
+    // Keyboard shortcut: Esc closes modal / HUD editor / drawer
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (state.hudEditing) {
+          state.hudEditing = false;
+          updateHudVisibility();
+        }
+        closeModal();
+        document.getElementById('friends-drawer').classList.add('translate-x-full');
+      }
+    });
+
+    // ---------- Parallax Mouse Drift ----------
+    window.addEventListener('mousemove', (e) => {
+      if (!state.settings.parallax) return;
+      const x = ((e.clientX / window.innerWidth) - 0.5) * -18;
+      const y = ((e.clientY / window.innerHeight) - 0.5) * -14;
+      document.getElementById('bg-image').style.transform = `scale(1.06) translate3d(${x}px, ${y}px, 0)`;
+    });
+
+    // ---------- Ambient Particles Canvas ----------
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 42; i++) {
+      particles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 1.8 + 0.6,
+        vy: -(Math.random() * 0.25 + 0.08),
+        vx: (Math.random() - 0.5) * 0.16,
+        a: Math.random() * 0.55 + 0.15,
+        amber: Math.random() > 0.45,
+      });
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (state.settings.particles) {
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+          if (p.x < -10) p.x = canvas.width + 10;
+          if (p.x > canvas.width + 10) p.x = -10;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.amber ? `rgba(245, 166, 35, ${p.a})` : `rgba(34, 211, 238, ${p.a * 0.85})`;
+          ctx.fill();
+        });
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // Subtle live FPS ticker
+    setInterval(() => {
+      const fps = 608 + Math.floor(Math.random() * 34);
+      document.getElementById('top-fps-readout').textContent = fps;
+      document.getElementById('hud-fps-val').textContent = fps;
+    }, 1500);
+
+
+    // ---------- Electron Desktop Bridge ----------
+    const eagleAPI = window.eagleAPI || null;
+    if (eagleAPI) {
+      document.getElementById('win-min-btn')?.addEventListener('click', () => eagleAPI.minimize());
+      document.getElementById('win-max-btn')?.addEventListener('click', () => eagleAPI.maximize());
+      document.getElementById('win-close-btn')?.addEventListener('click', () => eagleAPI.close());
+    } else {
+      document.getElementById('electron-win-controls')?.classList.add('!hidden');
+    }
+
+    // ---------- Init ----------
+    renderProfileMenu();
+    renderFriends();
+    applySettings();
+    document.getElementById('home-mod-count').textContent = state.mods.filter(m => m.enabled).length + ' Mods';
+    switchView('home');
+    lucide.createIcons();
+  </script>
+</body>
+</html>
