@@ -1,0 +1,40 @@
+{
+  "name": "eagle-hub-client",
+  "version": "2.5.0",
+  "description": "Eagle Hub Minecraft Desktop Launcher — Auto Java, Vanilla, Fabric, Forge & NeoForge",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --publish never",
+    "build:mac": "electron-builder --mac --publish never",
+    "build:linux": "electron-builder --linux --publish never"
+  },
+  "build": {
+    "appId": "com.eaglehub.client",
+    "productName": "Eagle Hub Client",
+    "files": [
+      "main.js",
+      "preload.js",
+      "launcher-core.js",
+      "src/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "src/assets/icon.ico"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  },
+  "dependencies": {
+    "extract-zip": "^2.0.1",
+    "minecraft-launcher-core": "^3.18.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}
